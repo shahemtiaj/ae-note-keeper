@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.1.0 (2026-12-16)
+
+New look and rich text.
+
+- Redesigned panel: Apple-style frosted glass on Material 3 shapes, with a floating New button, bottom sheets and segmented controls.
+- Light, Dark and Auto themes. Auto follows the brightness of After Effects.
+- Rich text notes: text colour (9 colours), highlight (9 colours), bold, italic, underline, strikethrough and bullet lists.
+- Selection toolbar, like Google Docs and Word: select text to copy it, colour it, highlight it, format it, clear formatting, or send it to the active comp.
+- Add as text layer: selected text becomes a new text layer in the active composition, starting at the playhead (also in the right-click menu).
+- Colour labels for notes, with label filter chips in the list.
+- More menu: duplicate, move to another notebook, export as .txt, delete.
+- Undo after deleting a note.
+- Word count and spoken length (at 150 words per minute) under each note.
+- Opening a note from search jumps to and selects the first match.
+- Settings sheet: theme, default text size, show notes folder.
+- Pasting always comes in as plain text, so formatting from web pages or other apps can't break a note.
+- Note formatting is cleaned on load: only safe formatting tags and colours are kept.
+- Older notes from v1.0 open unchanged.
+
 ## v1.0.0 (2026-12-16)
 
 First release.

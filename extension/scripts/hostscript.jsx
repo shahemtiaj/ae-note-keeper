@@ -19,3 +19,23 @@ function aenk_getProjectInfo() {
         return '{"path":"","name":"","error":"' + aenk_esc(e.toString()) + '"}';
     }
 }
+
+// Adds the given text as a new text layer in the active composition.
+// Returns "ok:<layer name>" or "err:<reason>".
+function aenk_addTextLayer(text) {
+    try {
+        var comp = app.project ? app.project.activeItem : null;
+        if (!comp || !(comp instanceof CompItem)) return "err:Open a composition first";
+        text = String(text).replace(/\r\n/g, "\r").replace(/\n/g, "\r");
+        app.beginUndoGroup("AE Note Keeper: Add text layer");
+        var layer = comp.layers.addText(text);
+        var first = text.split("\r")[0];
+        layer.name = first.length > 40 ? first.substr(0, 40) + "..." : first;
+        try { layer.startTime = comp.time; } catch (eT) {}
+        app.endUndoGroup();
+        return "ok:" + comp.name;
+    } catch (e) {
+        try { app.endUndoGroup(); } catch (e2) {}
+        return "err:" + e.toString();
+    }
+}

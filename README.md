@@ -31,26 +31,43 @@ Paste any text of any length (code, scripts, links, client messages), keep it, a
 
 ## Features
 
+### Writing
 | Feature | What it does |
 | --- | --- |
-| **Paste anything** | Any text, any length: code, scripts, links, client feedback. English, Bangla and every other language. There is no character limit. |
+| **Paste anything** | Any text, any length: code, scripts, links, client feedback. English, Bangla and every other language. No character limit. |
+| **Rich text** | Text colour (9 colours), highlight (9 colours), **bold**, *italic*, underline, ~~strikethrough~~ and bullet lists. |
+| **Selection toolbar** | Select text and a toolbar pops up, like Google Docs and Word: copy, colour, highlight, format, clear formatting or send to your comp. |
+| **Add as text layer** | Turn selected text into a new text layer in the active composition, starting at the playhead. |
+| **Code font** | A monospace mode that keeps spaces, tabs and line breaks exactly as pasted. The Tab key types a tab. |
+| **Spoken length** | Word count and how long the note takes to read aloud at a typical voiceover pace (150 words per minute). |
+| **Text size** | A− / A+ (or Cmd + and Cmd −) from 10 to 32 px, remembered between sessions. |
+
+### Organising
+| Feature | What it does |
+| --- | --- |
 | **Notes from any project** | Notes are saved on your computer, not inside the `.aep`, so every note can be opened from any project. |
 | **Automatic project notebooks** | Every saved project gets its own notebook. Open the project and its notes are already there. |
-| **Global notes** | A notebook that is always available, for snippets, expressions, checklists and scripts you reuse. |
-| **Search everything** | One search box looks through every note in every notebook and shows which project each result came from. |
-| **Copy selected text** | Cmd+C, the right-click menu or the Copy button copy just what you selected. With nothing selected, the Copy button copies the whole note. |
-| **Text size** | A− / A+ buttons (or Cmd + and Cmd −) from 10 to 32 px. Your size is remembered. |
-| **Code font** | A monospace mode that keeps spaces, tabs and line breaks exactly as pasted. The Tab key types a tab. |
-| **Pin** | Keep important notes at the top of the list. |
+| **Global notes** | A notebook that is always available, for snippets, expressions, checklists and reusable scripts. |
+| **Colour labels** | Tag notes with one of six colours and filter the list by label. |
+| **Search everything** | Searches every note in every notebook. Opening a result jumps straight to the match. |
+| **Pin, duplicate, move** | Pin notes to the top, duplicate a note, or move it to another notebook. |
+| **Export** | Save any note as a `.txt` file. |
+| **Undo delete** | Deleted a note by mistake? Tap Undo. |
+
+### Look and safety
+| Feature | What it does |
+| --- | --- |
+| **Glass design** | Apple-style frosted glass surfaces on Material 3 shapes and controls. |
+| **Light, Dark, Auto** | Pick a theme, or let Auto follow the brightness of After Effects. |
 | **Autosave** | Notes save as you type. Empty notes are cleaned up automatically. |
-| **Safe saving** | Each save writes to a temporary file first, and the previous version is kept as a backup. A damaged notebook is restored from that backup automatically. |
-| **Matches After Effects** | The panel takes its colours from AE's own interface brightness setting. |
+| **Safe saving** | Each save writes a temporary file first and keeps the previous version as a backup. A damaged notebook is restored automatically. |
+| **Safe formatting** | Pasting always comes in as plain text, and stored formatting is cleaned on load: only basic formatting and colours are kept, never scripts or links. |
 
 ## Screenshots
 
-| Project notes | Editor (selected text) | Code font | Search across projects |
+| Notes list | Selection toolbar | Text colours | Light theme |
 | --- | --- | --- | --- |
-| ![Notes list](docs/screenshots/notes-list.png) | ![Editor](docs/screenshots/editor.png) | ![Code note](docs/screenshots/code-note.png) | ![Search](docs/screenshots/search.png) |
+| ![Notes list](docs/screenshots/notes-list.png) | ![Selection toolbar](docs/screenshots/editor.png) | ![Colour palette](docs/screenshots/palette.png) | ![Light theme](docs/screenshots/light.png) |
 
 ## Requirements
 
@@ -60,7 +77,7 @@ Paste any text of any length (code, scripts, links, client messages), keep it, a
 
 ## Install on Mac
 
-1. Download **AE-Note-Keeper-v1.0.0.zip** from the [latest release](https://github.com/shahemtiaj/ae-note-keeper/releases/latest) and unzip it.
+1. Download the latest **AE-Note-Keeper-vX.Y.Z.zip** from the [latest release](https://github.com/shahemtiaj/ae-note-keeper/releases/latest) and unzip it.
 2. Move the unzipped **AE Note Keeper** folder somewhere it can stay, for example your Documents folder.
    The installer links After Effects to this folder, so don't delete it afterwards.
 3. Double-click **Install AE Note Keeper.command**.
@@ -108,27 +125,58 @@ If the open project has never been saved, new notes go to Global. Save the proje
 
 ### Writing notes
 
-1. Click **New**.
-2. Type, or paste anything. A title is optional; without one, the first line is used as the title.
+1. Click **+ New** at the bottom right.
+2. Type, or paste anything. Pasted text always comes in as plain text. A title is optional; without one, the first line is used as the title.
 3. Click **‹ Notes** to go back. The note is already saved.
 
-### Note tools
+### Formatting with the selection toolbar
+
+Select any text in a note and a toolbar appears above it:
+
+| Button | Action |
+| --- | --- |
+| Copy | Copy the selected text |
+| **A** | Text colour: pick one of 9 colours, or **A** to go back to the default |
+| Marker | Highlight: pick one of 9 colours, or the crossed circle to remove it |
+| **B** *I* <u>U</u> ~~S~~ | Bold, italic, underline, strikethrough |
+| List | Turn the lines into a bullet list |
+| Layers | Add the selected text to the active comp as a new text layer |
+| Tx | Clear all formatting from the selection |
+
+The colour bars under **A** and the marker show the last colours you used.
+
+### Note tools (top bar)
 
 | Button | Action |
 | --- | --- |
 | `< >` | Code font on or off for this note |
 | Pin | Pin or unpin the note at the top of the list |
 | Copy | Copy the selected text, or the whole note if nothing is selected |
-| Bin | Delete the note. Click once more on **Delete?** to confirm. |
-| A− / A+ | Make the text smaller or bigger |
+| ••• | More: colour label, duplicate, move to notebook, export as .txt, delete |
+
+After deleting, a message with **Undo** appears for a few seconds.
+
+Under the note you'll see the word count and its spoken length, and A− / A+ to change the text size.
+
+### Colour labels
+
+Open **•••** in a note and pick a label colour. Back in the list, chips appear under the search box so you can show only notes with one label.
+
+### Settings
+
+Tap the gear in the list view:
+
+- **Appearance:** Auto, Light or Dark.
+- **Text size:** Small, Default, Large or XL.
+- **Notes folder:** opens the folder where your notes are saved.
 
 ### Right-click menu
 
-Right-click inside a note for **Copy**, **Cut**, **Paste**, **Select All**, **Bigger Text** and **Smaller Text**.
+Right-click inside a note for **Copy**, **Cut**, **Paste**, **Select All**, **Add Selection as Text Layer**, **Bigger Text** and **Smaller Text**.
 
 ### Search
 
-Type in **Search all notes** to search every notebook at once. Each result shows the matching text highlighted and the notebook it belongs to. Click a result to open it.
+Type in **Search all notes** to search every notebook at once. Each result shows the matching text highlighted and the notebook it belongs to. Click a result to open the note at the first match.
 
 ## Keyboard shortcuts
 
@@ -140,11 +188,15 @@ Type in **Search all notes** to search every notebook at once. Each result shows
 | Cmd+A / Ctrl+A | Select all text in the note |
 | Cmd+Z / Ctrl+Z | Undo |
 | Cmd+Shift+Z / Ctrl+Shift+Z | Redo |
+| Cmd+B / Ctrl+B | Bold |
+| Cmd+I / Ctrl+I | Italic |
+| Cmd+U / Ctrl+U | Underline |
 | Cmd + / Ctrl + | Bigger text |
 | Cmd − / Ctrl − | Smaller text |
 | Cmd 0 / Ctrl 0 | Default text size |
 | Tab | Insert a tab inside a note |
 | Enter in the title | Jump to the note text |
+| Esc | Close the toolbar, menus and sheets |
 
 ## Where your notes are saved
 
@@ -159,7 +211,7 @@ Each notebook is one `.json` file:
 - `p_xxxxxxxx.json` holds one project's notes. The name comes from the project's file path.
 - `*.bak.json` is the previous save of each notebook, kept as a backup.
 
-Notes are plain UTF-8 text inside JSON, so they stay readable even without the panel.
+Each note keeps its plain text (`body`) and its formatting (`html`) side by side, so the text stays readable even without the panel.
 
 **If you move a project:** when you open an `.aep` from a new folder, its notes follow it as long as the project file keeps the same name.
 
@@ -184,6 +236,9 @@ Notes are plain UTF-8 text inside JSON, so they stay readable even without the p
 **macOS says the installer can't be opened**
 - Right-click **Install AE Note Keeper.command**, choose **Open**, then **Open** again.
 
+**Add as text layer says "Open a composition first"**
+- Click a composition in the Project panel or Timeline so it is the active comp, then try again.
+
 **A shortcut does something in After Effects instead of the note**
 - Click inside the note text first so the panel has focus.
 
@@ -202,10 +257,11 @@ ae-note-keeper/
 │   ├── CSXS/manifest.xml         Panel ID, host versions, CEP settings
 │   ├── index.html                Panel layout
 │   ├── css/style.css             Dark theme that follows AE's panel colour
-│   ├── js/main.js                Panel logic: lists, editor, search, copy, text size
+│   ├── js/main.js                Panel logic: lists, rich editor, toolbar, themes, menus
+│   ├── js/sanitize.js            Cleans note formatting so only safe tags and colours load
 │   ├── js/store.js               Local notes library (file storage, backups, search)
 │   ├── js/CSInterface.js         Adobe's CEP library
-│   └── scripts/hostscript.jsx    ExtendScript: reads the open project's name and path
+│   └── scripts/hostscript.jsx    ExtendScript: project name and path, add text layer
 ├── Install AE Note Keeper.command           Mac installer
 ├── Install AE Note Keeper (Windows).bat     Windows installer
 ├── docs/screenshots/             Images used in this README

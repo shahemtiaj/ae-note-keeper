@@ -177,6 +177,52 @@
         return false;
     }
 
+    // Put a deleted note back where it was (for Undo)
+    function restoreNote(nbId, note, index) {
+        var nb = books[nbId];
+        if (!nb || !note) return false;
+        var at = Math.max(0, Math.min(typeof index === "number" ? index : nb.notes.length, nb.notes.length));
+        nb.notes.splice(at, 0, note);
+        save(nb);
+        return true;
+    }
+
+    function removeNote(nbId, noteId) {
+        var nb = books[nbId];
+        if (!nb) return null;
+        for (var i = 0; i < nb.notes.length; i++) {
+            if (nb.notes[i].id === noteId) {
+                var note = nb.notes.splice(i, 1)[0];
+                save(nb);
+                return { note: note, index: i };
+            }
+        }
+        return null;
+    }
+
+    function moveNote(fromId, toId, noteId) {
+        if (fromId === toId || !books[toId]) return false;
+        var r = removeNote(fromId, noteId);
+        if (!r) return false;
+        r.note.updatedAt = nowIso();
+        books[toId].notes.push(r.note);
+        save(books[toId]);
+        return true;
+    }
+
+    function duplicateNote(nbId, noteId) {
+        var src = findNote(nbId, noteId);
+        if (!src) return null;
+        var copy = JSON.parse(JSON.stringify(src));
+        copy.id = uid("n_");
+        copy.pinned = false;
+        copy.title = (titleOf(src) || "Note") + " copy";
+        copy.createdAt = copy.updatedAt = nowIso();
+        books[nbId].notes.push(copy);
+        save(books[nbId]);
+        return copy;
+    }
+
     function titleOf(note) {
         if (note.title && note.title.trim()) return note.title.trim();
         var first = (note.body || "").split(/\r?\n/).filter(function (l) { return l.trim(); })[0] || "";
@@ -206,6 +252,7 @@
         init: init, list: list, get: get, projectBook: projectBook, projectIdFor: projectIdFor,
         sortedNotes: sortedNotes, addNote: addNote, findNote: findNote, updateNote: updateNote,
         deleteNote: deleteNote, titleOf: titleOf, search: search, save: save,
+        removeNote: removeNote, restoreNote: restoreNote, moveNote: moveNote, duplicateNote: duplicateNote,
         dir: function () { return baseDir; }
     };
 }));

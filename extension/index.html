@@ -6,44 +6,53 @@
     <title>AE Note Keeper</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="theme-dark">
+<div class="backdrop" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div></div>
+
 <div id="app">
 
-    <!-- LIST VIEW -->
+    <!-- ============ LIST VIEW ============ -->
     <section id="listView" class="view">
-        <header class="topbar">
+        <header class="topbar glass">
             <div class="select-wrap">
                 <select id="notebookSelect" title="Notebook"></select>
                 <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
             </div>
-            <button id="newNoteBtn" class="btn-primary" title="New note">
-                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-                <span>New</span>
+            <button id="settingsBtn" class="icon-btn" title="Settings">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
             </button>
         </header>
 
-        <div class="search-wrap">
+        <div class="search-wrap glass">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
             <input id="searchInput" type="text" placeholder="Search all notes" spellcheck="false">
-            <button id="clearSearch" class="icon-btn hidden" title="Clear search">
+            <button id="clearSearch" class="icon-btn sm hidden" title="Clear search">
                 <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
         </div>
+
+        <div id="labelFilter" class="chip-row" title="Filter by colour label"></div>
 
         <div id="projectHint" class="hint hidden"></div>
 
         <ul id="noteList" class="note-list"></ul>
 
         <div id="emptyState" class="empty hidden">
+            <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div>
             <div class="empty-title">No notes here yet</div>
-            <div class="empty-text">Click New, then paste anything: code, a script, links, client messages.</div>
+            <div class="empty-text">Tap New, then paste anything: code, a script, links, client messages.</div>
         </div>
+
+        <button id="newNoteBtn" class="fab" title="New note">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span>New</span>
+        </button>
     </section>
 
-    <!-- EDITOR VIEW -->
+    <!-- ============ EDITOR VIEW ============ -->
     <section id="editorView" class="view hidden">
-        <header class="editor-bar">
-            <button id="backBtn" class="btn-ghost" title="Back to notes">
+        <header class="editor-bar glass">
+            <button id="backBtn" class="btn-back" title="Back to notes">
                 <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
                 <span>Notes</span>
             </button>
@@ -58,29 +67,100 @@
             <button id="copyBtn" class="icon-btn" title="Copy (selected text, or the whole note if nothing is selected)">
                 <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
             </button>
-            <button id="deleteBtn" class="icon-btn danger" title="Delete note">
-                <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+            <button id="moreBtn" class="icon-btn" title="More">
+                <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
             </button>
         </header>
 
-        <input id="titleInput" class="title-input" type="text" placeholder="Title (optional)" spellcheck="false">
-        <textarea id="bodyInput" class="body-input" placeholder="Paste or type anything. No length limit." spellcheck="false"></textarea>
+        <div class="editor-card glass">
+            <input id="titleInput" class="title-input" type="text" placeholder="Title" spellcheck="false">
+            <div id="bodyInput" class="body-input" contenteditable="true" spellcheck="false"
+                 data-placeholder="Paste or type anything. No length limit."></div>
+        </div>
 
         <footer class="editor-foot">
-            <span class="foot-info"><span id="countLabel"></span> · <span id="notebookLabel"></span></span>
-            <div class="size-ctrl" title="Text size (Cmd + / Cmd -)">
-                <button id="sizeDown" class="size-btn" title="Smaller text (Cmd -)">A−</button>
+            <span class="foot-info" id="footInfo"></span>
+            <div class="size-ctrl glass" title="Text size (Cmd + / Cmd −)">
+                <button id="sizeDown" class="size-btn" title="Smaller text (Cmd −)">A−</button>
                 <span id="sizeLabel" class="size-label">13</span>
                 <button id="sizeUp" class="size-btn big" title="Bigger text (Cmd +)">A+</button>
             </div>
         </footer>
     </section>
 
-    <div id="toast" class="toast"></div>
+    <!-- ============ FLOATING SELECTION TOOLBAR ============ -->
+    <div id="selToolbar" class="sel-toolbar glass-strong hidden" role="toolbar">
+        <button data-cmd="copy" title="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
+        <span class="tb-sep"></span>
+        <button data-cmd="color" title="Text colour" class="has-swatch"><span class="glyph-a">A</span><span id="colorBar" class="swatch-bar"></span></button>
+        <button data-cmd="highlight" title="Highlight"><svg viewBox="0 0 24 24"><path d="M9 11l-5 5v4h4l5-5M9 11l6-6 4 4-6 6M9 11l4 4"/></svg><span id="hlBar" class="swatch-bar hl"></span></button>
+        <span class="tb-sep"></span>
+        <button data-cmd="bold" title="Bold (Cmd B)"><b>B</b></button>
+        <button data-cmd="italic" title="Italic (Cmd I)"><i>I</i></button>
+        <button data-cmd="underline" title="Underline (Cmd U)"><u>U</u></button>
+        <button data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+        <span class="tb-sep"></span>
+        <button data-cmd="list" title="Bullet list"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></button>
+        <button data-cmd="layer" title="Add to active comp as a text layer"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M18 15v6M15 18h6"/></svg></button>
+        <button data-cmd="clear" title="Clear formatting"><svg viewBox="0 0 24 24"><path d="M4 7V5h11v2M9.5 5l-3 14M14 14l6 6M20 14l-6 6"/></svg></button>
+    </div>
+
+    <!-- colour palette popover (shared by text colour and highlight) -->
+    <div id="palette" class="palette glass-strong hidden">
+        <div id="paletteTitle" class="palette-title">Text colour</div>
+        <div id="paletteGrid" class="palette-grid"></div>
+    </div>
+
+    <!-- ============ MORE MENU ============ -->
+    <div id="moreMenu" class="menu glass-strong hidden">
+        <div class="menu-label">Label</div>
+        <div id="labelSwatches" class="label-swatches"></div>
+        <div class="menu-sep"></div>
+        <button class="menu-item" data-act="duplicate"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>Duplicate</button>
+        <button class="menu-item" data-act="move"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11l3 3-3 3M8 14h7"/></svg>Move to notebook…</button>
+        <button class="menu-item" data-act="export"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export as .txt</button>
+        <div class="menu-sep"></div>
+        <button class="menu-item danger" data-act="delete"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Delete note</button>
+    </div>
+
+    <!-- ============ SHEETS ============ -->
+    <div id="scrim" class="scrim hidden"></div>
+
+    <div id="settingsSheet" class="sheet glass-strong hidden">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head"><div class="sheet-title">Settings</div><button class="sheet-done">Done</button></div>
+        <div class="field-label">Appearance</div>
+        <div class="segmented" id="themeSeg">
+            <button data-theme="auto">Auto</button>
+            <button data-theme="light">Light</button>
+            <button data-theme="dark">Dark</button>
+        </div>
+        <div class="field-help">Auto follows the brightness of After Effects.</div>
+        <div class="field-label">Text size</div>
+        <div class="segmented" id="sizeSeg">
+            <button data-size="12">Small</button>
+            <button data-size="13">Default</button>
+            <button data-size="15">Large</button>
+            <button data-size="18">XL</button>
+        </div>
+        <div class="field-label">Notes folder</div>
+        <button id="openFolderBtn" class="btn-tonal"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Show notes folder</button>
+        <div id="folderPath" class="field-help mono-path"></div>
+        <div class="sheet-foot">AE Note Keeper <span id="versionLabel"></span> · by Shah Emtiaj</div>
+    </div>
+
+    <div id="moveSheet" class="sheet glass-strong hidden">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head"><div class="sheet-title">Move to notebook</div><button class="sheet-done">Cancel</button></div>
+        <div id="moveList" class="move-list"></div>
+    </div>
+
+    <div id="toast" class="toast glass-strong"><span id="toastText"></span><button id="toastAction" class="toast-action hidden"></button></div>
 </div>
 
 <script src="js/CSInterface.js"></script>
 <script src="js/store.js"></script>
+<script src="js/sanitize.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
