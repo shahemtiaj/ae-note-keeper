@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.1.1 (2026-12-16)
+
+Copy fix.
+
+- Copying selected text works again inside After Effects. Cmd/Ctrl+C, Cut, the right-click menu, the selection toolbar and the Copy button all copy exactly the selected text, as plain text.
+- After copying, your selection stays in place.
+- Line breaks and list items are kept when you copy several lines, without extra blank lines.
+- Cmd/Ctrl+C with nothing selected no longer copies an earlier selection.
+- Copying from AE's own Edit menu also gives plain text.
+
 ## v1.1.0 (2026-12-16)
 
 New look and rich text.

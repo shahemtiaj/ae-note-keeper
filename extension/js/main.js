@@ -2,7 +2,7 @@
 (function () {
     "use strict";
 
-    var VERSION = "1.1.0";
+    var VERSION = "1.1.1";
     var cs = null;
     try { cs = new CSInterface(); } catch (e) { cs = null; }
     var Store = window.NK_Store;
@@ -445,9 +445,7 @@
         rememberRange();
         switch (cmd) {
             case "copy":
-                restoreRange();
-                document.execCommand("copy");
-                toast("Copied");
+                copySelection(false, true);
                 break;
             case "color": case "highlight":
                 showPalette(cmd === "color" ? "color" : "highlight", btn);
@@ -654,43 +652,83 @@
         return (a === el.title || a === el.search) ? a : null;
     }
 
-    function writeClipboard(text) {
-        rememberRange();
+    // Plain text of a selection, keeping line breaks (lists, paragraphs, <br>)
+    function rangeText(r) {
+        if (!r) return "";
+        var box = document.createElement("div");
+        box.style.cssText = "position:fixed;left:-10000px;top:0;white-space:pre-wrap;width:2000px;";
+        box.appendChild(r.cloneContents());
+        // a <br> right before a list or block shows no empty line, so don't copy one
+        var brs = box.querySelectorAll("br");
+        for (var i = 0; i < brs.length; i++) {
+            var nx = brs[i].nextSibling;
+            while (nx && nx.nodeType === 3 && !nx.nodeValue.length) nx = nx.nextSibling;
+            if (nx && nx.nodeType === 1 && /^(UL|OL|DIV|P|LI)$/.test(nx.tagName)) brs[i].parentNode.removeChild(brs[i]);
+        }
+        document.body.appendChild(box);
+        var t = box.innerText || box.textContent || "";
+        document.body.removeChild(box);
+        return t.replace(/\u00a0/g, " ");
+    }
+
+    // The one copy route used everywhere. AE's built-in browser does not
+    // reliably copy a rich-text selection by itself, so the text goes through
+    // a hidden plain-text box (the method that works in AE), then the
+    // selection is put back.
+    function copyText(text) {
+        var keep = selectionInBody() ? selectionInBody().cloneRange() : null;
         var ta = document.createElement("textarea");
         ta.value = text;
-        ta.style.position = "fixed"; ta.style.opacity = "0"; ta.style.top = "0";
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-10000px;top:0;opacity:0;";
         document.body.appendChild(ta);
-        ta.focus(); ta.select();
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
         var ok = false;
+        state.copying = true;
         try { ok = document.execCommand("copy"); } catch (err) {}
+        state.copying = false;
         document.body.removeChild(ta);
+        if (keep) {
+            el.body.focus();
+            var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(keep);
+        }
         return ok;
     }
 
-    function copyButton() {
-        var r = selectionInBody();
-        if (r) {
-            document.execCommand("copy");
-            toast("Copied selection");
-            return;
+    // Copy (or cut) the selected text in the note. Returns false if nothing was selected.
+    // useSaved: the toolbar and right-click menu may have moved focus, so they
+    // fall back to the selection remembered just before; keys never do.
+    function copySelection(cut, useSaved) {
+        var r = selectionInBody() || (useSaved && state.savedRange && !state.savedRange.collapsed ? state.savedRange : null);
+        var text = rangeText(r);
+        if (!text) return false;
+        var ok = copyText(text);
+        if (cut && ok) {
+            restoreRange();
+            document.execCommand("delete");
+            scheduleSave();
         }
+        toast(ok ? (cut ? "Cut " : "Copied ") + text.length.toLocaleString() + (text.length === 1 ? " character" : " characters")
+                 : "Copy failed, try again");
+        return true;
+    }
+
+    function copyButton() {
+        if (copySelection(false)) return;
         var text = editorText();
         if (!text.trim()) { toast("Nothing to copy"); return; }
-        var ok = writeClipboard(text);
-        el.body.focus();
-        toast(ok ? "Copied whole note (" + text.length.toLocaleString() + " characters)" : "Copy failed");
+        var ok = copyText(text);
+        toast(ok ? "Copied whole note (" + text.length.toLocaleString() + " characters)" : "Copy failed, try again");
     }
 
     function inputCopy(f, cut) {
         var text = f.value.slice(f.selectionStart, f.selectionEnd);
         if (!text) return;
-        var s = f.selectionStart, e = f.selectionEnd;
-        var ta = document.createElement("textarea");
-        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand("copy"); } catch (err) {}
-        document.body.removeChild(ta);
-        f.focus(); f.setSelectionRange(s, e);
+        var s0 = f.selectionStart, e0 = f.selectionEnd;
+        copyText(text);
+        f.focus(); f.setSelectionRange(s0, e0);
         if (cut) { document.execCommand("insertText", false, ""); }
     }
 
@@ -701,8 +739,8 @@
         var k = (e.key || "").toLowerCase();
         var inBody = document.activeElement === el.body, input = activeInput();
         if (inBody) {
-            if (k === "c") { e.preventDefault(); document.execCommand("copy"); return; }
-            if (k === "x") { e.preventDefault(); document.execCommand("cut"); scheduleSave(); return; }
+            if (k === "c") { e.preventDefault(); copySelection(false); return; }
+            if (k === "x") { e.preventDefault(); copySelection(true); return; }
             if (k === "a") { e.preventDefault(); document.execCommand("selectAll"); return; }
             if (k === "z") { e.preventDefault(); document.execCommand(e.shiftKey ? "redo" : "undo"); scheduleSave(); return; }
             if (k === "b" || k === "i" || k === "u") {
@@ -738,8 +776,8 @@
                 if (id === "smaller") return changeSize(-1);
                 if (id === "layer") { restoreRange(); return sendToComp(); }
                 restoreRange();
-                if (id === "copy") document.execCommand("copy");
-                else if (id === "cut") { document.execCommand("cut"); scheduleSave(); }
+                if (id === "copy") copySelection(false, true);
+                else if (id === "cut") copySelection(true, true);
                 else if (id === "paste") document.execCommand("paste");
                 else if (id === "selectall") { el.body.focus(); document.execCommand("selectAll"); }
             });
@@ -827,6 +865,22 @@
         el.body.addEventListener("input", scheduleSave);
         el.body.addEventListener("keydown", onBodyKey);
         el.body.addEventListener("paste", onPaste);
+        el.body.addEventListener("copy", function (e) {
+            if (state.copying) return;
+            var t = rangeText(selectionInBody());
+            if (!t || !e.clipboardData) return;
+            e.preventDefault();
+            e.clipboardData.setData("text/plain", t);
+        });
+        el.body.addEventListener("cut", function (e) {
+            if (state.copying) return;
+            var r = selectionInBody(), t = rangeText(r);
+            if (!t || !e.clipboardData) return;
+            e.preventDefault();
+            e.clipboardData.setData("text/plain", t);
+            document.execCommand("delete");
+            scheduleSave();
+        });
         el.body.addEventListener("blur", saveNow);
         el.title.addEventListener("blur", saveNow);
         el.body.addEventListener("scroll", function () { if (!el.toolbar.classList.contains("hidden")) { positionToolbar(); hidePalette(); } });
