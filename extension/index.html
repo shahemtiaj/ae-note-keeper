@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AE Note Keeper</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+    <!-- LIST VIEW -->
+    <section id="listView" class="view">
+        <header class="topbar">
+            <div class="select-wrap">
+                <select id="notebookSelect" title="Notebook"></select>
+                <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+            <button id="newNoteBtn" class="btn-primary" title="New note">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                <span>New</span>
+            </button>
+        </header>
+
+        <div class="search-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchInput" type="text" placeholder="Search all notes" spellcheck="false">
+            <button id="clearSearch" class="icon-btn hidden" title="Clear search">
+                <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+
+        <div id="projectHint" class="hint hidden"></div>
+
+        <ul id="noteList" class="note-list"></ul>
+
+        <div id="emptyState" class="empty hidden">
+            <div class="empty-title">No notes here yet</div>
+            <div class="empty-text">Click New, then paste anything: code, a script, links, client messages.</div>
+        </div>
+    </section>
+
+    <!-- EDITOR VIEW -->
+    <section id="editorView" class="view hidden">
+        <header class="editor-bar">
+            <button id="backBtn" class="btn-ghost" title="Back to notes">
+                <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+                <span>Notes</span>
+            </button>
+            <span id="saveState" class="save-state">Saved</span>
+            <div class="spacer"></div>
+            <button id="monoBtn" class="icon-btn" title="Code font (keeps spacing exactly)">
+                <svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>
+            </button>
+            <button id="pinBtn" class="icon-btn" title="Pin to top">
+                <svg viewBox="0 0 24 24"><path d="M12 17v5M7 4h10l-1.5 6 3.5 3.5V15H5v-1.5L8.5 10z"/></svg>
+            </button>
+            <button id="copyBtn" class="icon-btn" title="Copy (selected text, or the whole note if nothing is selected)">
+                <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            </button>
+            <button id="deleteBtn" class="icon-btn danger" title="Delete note">
+                <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+            </button>
+        </header>
+
+        <input id="titleInput" class="title-input" type="text" placeholder="Title (optional)" spellcheck="false">
+        <textarea id="bodyInput" class="body-input" placeholder="Paste or type anything. No length limit." spellcheck="false"></textarea>
+
+        <footer class="editor-foot">
+            <span class="foot-info"><span id="countLabel"></span> · <span id="notebookLabel"></span></span>
+            <div class="size-ctrl" title="Text size (Cmd + / Cmd -)">
+                <button id="sizeDown" class="size-btn" title="Smaller text (Cmd -)">A−</button>
+                <span id="sizeLabel" class="size-label">13</span>
+                <button id="sizeUp" class="size-btn big" title="Bigger text (Cmd +)">A+</button>
+            </div>
+        </footer>
+    </section>
+
+    <div id="toast" class="toast"></div>
+</div>
+
+<script src="js/CSInterface.js"></script>
+<script src="js/store.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
