@@ -239,6 +239,13 @@ Each note keeps its plain text (`body`) and its formatting (`html`) side by side
 **Add as text layer says "Open a composition first"**
 - Click a composition in the Project panel or Timeline so it is the active comp, then try again.
 
+**After updating, the panel still behaves like the old version**
+- After Effects keeps a panel loaded until it restarts. Quit and reopen After Effects.
+- If you unzipped a new version into a different folder, run its **Install AE Note Keeper.command** again. The installer links After Effects to the folder you run it from, so an older copy elsewhere may still be the one in use.
+
+**Pasting into After Effects gives an older copy**
+- Update to v1.1.3 or later. After copying, the panel switches to Finder for a split second and back, which makes After Effects pick up the new clipboard.
+
 **A shortcut does something in After Effects instead of the note**
 - Click inside the note text first so the panel has focus.
 
