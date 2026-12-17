@@ -2,7 +2,7 @@
 (function () {
     "use strict";
 
-    var VERSION = "1.1.2";
+    var VERSION = "1.1.3";
     var cs = null;
     try { cs = new CSInterface(); } catch (e) { cs = null; }
     var Store = window.NK_Store;
@@ -703,9 +703,43 @@
         return false;
     }
 
+    // After Effects keeps its own copy of the clipboard and only re-reads the
+    // system clipboard when it becomes the active app again. The panel writes
+    // the clipboard while AE stays in front, so without this AE would paste
+    // the previous copy. Hand focus away for a moment and straight back.
+    // CEP can return these paths URL-encoded ("%20" for spaces, file:// prefix)
+    function sysPath(kind) {
+        var p = "";
+        try { p = cs.getSystemPath(kind) || ""; } catch (e) {}
+        p = p.replace(/^file:\/\//, "");
+        try { p = decodeURIComponent(p); } catch (e2) {}
+        return p;
+    }
+
+    function hostAppPath() {
+        try {
+            var p = sysPath(SystemPath.HOST_APPLICATION);
+            var i = p.indexOf(".app");
+            return i !== -1 ? p.slice(0, i + 4) : "";
+        } catch (e) { return ""; }
+    }
+
+    function refreshHostClipboard() {
+        if (typeof process === "undefined" || process.platform !== "darwin") return;
+        var cp = nodeRequire("child_process"), app = hostAppPath();
+        if (!cp || !app) return;
+        var q = function (s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; };
+        // Activate Finder for a split second, then bring back the exact After
+        // Effects that hosts this panel: AE re-reads the clipboard when it
+        // becomes active again (tested in AE 2024 on macOS).
+        var cmd = "/usr/bin/osascript -e 'tell application id \"com.apple.finder\" to activate' >/dev/null 2>&1; " +
+                  "sleep 0.15; /usr/bin/open " + q(app) + " >/dev/null 2>&1";
+        try { cp.exec(cmd, { timeout: 5000 }, function () {}); } catch (e) {}
+    }
+
     function copyText(text) {
         state.lastCopyRoute = "system";
-        if (systemCopy(text)) return true;
+        if (systemCopy(text)) { refreshHostClipboard(); return true; }
         state.lastCopyRoute = "browser";
         var keep = selectionInBody() ? selectionInBody().cloneRange() : null;
         var ta = document.createElement("textarea");
@@ -910,21 +944,29 @@
         el.body.addEventListener("input", scheduleSave);
         el.body.addEventListener("keydown", onBodyKey);
         el.body.addEventListener("paste", onPaste);
+        // Cmd/Ctrl+C and Edit > Copy arrive here as a native copy event inside
+        // After Effects (the key never reaches the panel), so the same
+        // system-clipboard route runs from here too.
         el.body.addEventListener("copy", function (e) {
             if (state.copying) return;
             var t = rangeText(selectionInBody());
-            if (!t || !e.clipboardData) return;
+            if (!t) return;
             e.preventDefault();
-            e.clipboardData.setData("text/plain", t);
+            if (e.clipboardData) e.clipboardData.setData("text/plain", t);
+            setTimeout(function () {
+                var ok = copyText(t);
+                toast(ok ? "Copied " + t.length.toLocaleString() + (t.length === 1 ? " character" : " characters") : "Copy failed, try again");
+            }, 0);
         });
         el.body.addEventListener("cut", function (e) {
             if (state.copying) return;
             var r = selectionInBody(), t = rangeText(r);
-            if (!t || !e.clipboardData) return;
+            if (!t) return;
             e.preventDefault();
-            e.clipboardData.setData("text/plain", t);
+            if (e.clipboardData) e.clipboardData.setData("text/plain", t);
             document.execCommand("delete");
             scheduleSave();
+            setTimeout(function () { copyText(t); toast("Cut " + t.length.toLocaleString() + " characters"); }, 0);
         });
         el.body.addEventListener("blur", saveNow);
         el.title.addEventListener("blur", saveNow);

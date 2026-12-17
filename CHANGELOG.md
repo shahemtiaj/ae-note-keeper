@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.1.3 (2026-12-17)
+
+Copy and paste into After Effects now works.
+
+- After Effects keeps its own copy of the clipboard and only re-reads it when it becomes the active app again. Text copied in the panel was on the clipboard, but pasting into a text layer gave the previous copy. After each copy the panel now hands focus to Finder for a split second and straight back, so After Effects picks up the new text.
+- Cmd+C inside After Effects arrives as a native copy event, not a key press. That event now goes through the same route, so Cmd+C, Edit > Copy, the right-click menu and the toolbar Copy button all behave the same.
+- Tested in After Effects 2024 on macOS: copied 4 different lines from a note and pasted each into a new text layer, using Cmd+C and the toolbar Copy button. All 4 pasted the right text.
+- Panel files are now loaded with a version tag so an update is never served from an old cache.
+
 ## v1.1.2 (2026-12-17)
 
 Copy now works inside After Effects.
