@@ -2,7 +2,7 @@
 (function () {
     "use strict";
 
-    var VERSION = "1.1.1";
+    var VERSION = "1.1.2";
     var cs = null;
     try { cs = new CSInterface(); } catch (e) { cs = null; }
     var Store = window.NK_Store;
@@ -675,7 +675,38 @@
     // reliably copy a rich-text selection by itself, so the text goes through
     // a hidden plain-text box (the method that works in AE), then the
     // selection is put back.
+    // Write straight to the system clipboard through Node (pbcopy on Mac,
+    // PowerShell on Windows). This does not depend on the panel's browser
+    // copy command, which After Effects can block.
+    function systemCopy(text) {
+        var cp = nodeRequire("child_process");
+        if (!cp || typeof process === "undefined") return false;
+        try {
+            if (process.platform === "darwin") {
+                var env = {};
+                for (var k in process.env) env[k] = process.env[k];
+                env.LANG = "en_US.UTF-8"; env.LC_ALL = "en_US.UTF-8"; env.LC_CTYPE = "UTF-8";
+                cp.execFileSync("/usr/bin/pbcopy", [], { input: text, env: env, timeout: 5000 });
+                return true;
+            }
+            if (process.platform === "win32") {
+                var B = nodeRequire("buffer").Buffer;
+                var b64 = (B.from ? B.from(text, "utf8") : new B(text, "utf8")).toString("base64");
+                cp.execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
+                    "$b=[Console]::In.ReadToEnd(); Set-Clipboard -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b.Trim())))"],
+                    { input: b64, timeout: 10000, windowsHide: true });
+                return true;
+            }
+        } catch (e) {
+            state.lastCopyError = e && e.message ? e.message : String(e);
+        }
+        return false;
+    }
+
     function copyText(text) {
+        state.lastCopyRoute = "system";
+        if (systemCopy(text)) return true;
+        state.lastCopyRoute = "browser";
         var keep = selectionInBody() ? selectionInBody().cloneRange() : null;
         var ta = document.createElement("textarea");
         ta.value = text;
@@ -759,6 +790,20 @@
             else if (k === "-" || k === "_") { e.preventDefault(); changeSize(-1); }
             else if (k === "0") { e.preventDefault(); setSize(13); }
         }
+    }
+
+    // Ask After Effects to pass these shortcuts to the panel when it has focus
+    // (otherwise AE may treat Cmd+C as "copy layer").
+    function registerKeys() {
+        if (!cs || !cs.registerKeyEventsInterest) return;
+        var mac = typeof process !== "undefined" ? process.platform === "darwin" : /Mac/.test(navigator.platform);
+        // macOS virtual key codes vs Windows virtual key codes
+        var keys = mac
+            ? [0, 6, 7, 8, 9, 11, 32, 34, 24, 27, 29].map(function (c) { return { keyCode: c, metaKey: true }; })
+                .concat([{ keyCode: 6, metaKey: true, shiftKey: true }])
+            : [65, 90, 88, 67, 86, 66, 85, 73, 187, 189, 48].map(function (c) { return { keyCode: c, ctrlKey: true }; })
+                .concat([{ keyCode: 90, ctrlKey: true, shiftKey: true }]);
+        try { cs.registerKeyEventsInterest(JSON.stringify(keys)); } catch (e) {}
     }
 
     // Right-click menu built by CEP (AE's native menu)
@@ -941,6 +986,7 @@
         window.addEventListener("resize", function () { positionToolbar(); hidePalette(); hideMenu(); });
         window.addEventListener("beforeunload", saveNow);
         setupContextMenu();
+        registerKeys();
         if (cs && cs.addEventListener) {
             try { cs.addEventListener("com.adobe.csxs.events.ThemeColorChanged", applyTheme); } catch (e) {}
         }
@@ -982,6 +1028,8 @@
         pollProject();
         setInterval(pollProject, 1500);
     }
+
+    window.AENK_debug = function () { return { route: state.lastCopyRoute, error: state.lastCopyError || null, version: VERSION }; };
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
     else init();

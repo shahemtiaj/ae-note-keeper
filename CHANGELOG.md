@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.2 (2026-12-17)
+
+Copy now works inside After Effects.
+
+- Copying writes straight to the system clipboard (pbcopy on Mac, PowerShell on Windows) instead of relying on the panel's browser copy, which After Effects blocks. Tested inside After Effects 2024 on macOS: Cmd+C and the selection toolbar's Copy both copy exactly the selected text, including several lines.
+- The panel now tells After Effects to pass Cmd/Ctrl + C, X, V, A, Z, B, I, U and the text-size keys to the panel while you type in it, instead of AE using them for layers.
+
 ## v1.1.1 (2026-12-16)
 
 Copy fix.
